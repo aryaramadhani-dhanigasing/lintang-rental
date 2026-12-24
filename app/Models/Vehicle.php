@@ -29,8 +29,13 @@ class Vehicle extends Model
         return $this->belongsTo(ServiceCategory::class, 'category_id');
     }
 
-    public function busSeats(): HasMany
+    public function seats(): HasMany
     {
         return $this->hasMany(BusSeat::class, 'vehicle_id');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'vehicle_id');
     }
 }
