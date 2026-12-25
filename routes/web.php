@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\ServiceCategoryController;
 use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\BusScheduleController;
+use App\Http\Controllers\Admin\BookingController;
+
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +27,9 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::resource('vehicles', VehicleController::class)->except(['show']);
     Route::resource('routes', RouteController::class)->except(['show']);
     Route::resource('bus-schedules', BusScheduleController::class)->except(['show']);
+    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.update-status');
 });
 
 // Rute Profil Akun Admin bawaan Breeze
