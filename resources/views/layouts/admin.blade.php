@@ -76,8 +76,8 @@
                         <span>Pesanan & Pembayaran</span>
                     </a>
 
-                    <a href="#"
-                        class="flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <a href="{{ route('admin.whatsapp-templates.index') }}"
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition {{ request()->routeIs('admin.whatsapp-templates.*') ? 'bg-amber-500 text-slate-900 font-semibold' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         <span>Template WhatsApp</span>
                     </a>
 

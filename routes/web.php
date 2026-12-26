@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\BusScheduleController;
 use App\Http\Controllers\Admin\BookingController;
+use App\Http\Controllers\Admin\WhatsappTemplateController;
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -30,7 +31,12 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.update-status');
+    Route::resource('whatsapp-templates', WhatsappTemplateController::class)->except(['show']);
 });
+
+
+
+
 
 // Rute Profil Akun Admin bawaan Breeze
 Route::middleware('auth')->group(function () {
