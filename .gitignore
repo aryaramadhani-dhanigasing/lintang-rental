@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Folder kerja & referensi lokal AI (tidak ikut push ke GitHub)
+/_workspace_ai/

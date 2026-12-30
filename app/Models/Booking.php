@@ -15,6 +15,7 @@ class Booking extends Model
         'vehicle_id',
         'bus_schedule_id',
         'customer_name',
+        'customer_id_number',
         'customer_phone',
         'customer_email',
         'pickup_address',

@@ -8,13 +8,26 @@ use App\Http\Controllers\Admin\BusScheduleController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\WhatsappTemplateController;
 
+
+use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\BookingPublicController;
+
+
+
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama Publik (Sementara arahkan ke halaman login dulu )
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Halaman Publik Customer (Tanpa Login)
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/booking/car/{vehicle}', [BookingPublicController::class, 'createCar'])->name('booking.car');
+Route::post('/booking/car/{vehicle}', [BookingPublicController::class, 'storeCar'])->middleware('throttle:10,1')->name('booking.car.store');
+Route::get('/booking/bus/{busSchedule}', [BookingPublicController::class, 'createBus'])->name('booking.bus');
+Route::post('/booking/bus/{busSchedule}', [BookingPublicController::class, 'storeBus'])->middleware('throttle:10,1')->name('booking.bus.store');
+Route::get('/booking/checkout/{bookingCode}', [BookingPublicController::class, 'checkout'])->name('booking.checkout');
+Route::post('/booking/checkout/{bookingCode}/manual', [BookingPublicController::class, 'uploadManualProof'])->middleware('throttle:10,1')->name('booking.checkout.manual');
+Route::get('/cek-pesanan', [BookingPublicController::class, 'track'])->name('booking.track');
+
+
 
 // Redirect rute /dashboard bawaan Breeze ke /admin/dashboard
 Route::get('/dashboard', function () {
