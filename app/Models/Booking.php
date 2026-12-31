@@ -18,6 +18,7 @@ class Booking extends Model
         'customer_id_number',
         'customer_phone',
         'customer_email',
+        'handover_method',
         'pickup_address',
         'start_date',
         'end_date',

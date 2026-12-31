@@ -27,7 +27,8 @@ class BookingController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('booking_code', 'ilike', "%{$search}%")
                   ->orWhere('customer_name', 'ilike', "%{$search}%")
-                  ->orWhere('customer_phone', 'ilike', "%{$search}%");
+                  ->orWhere('customer_phone', 'ilike', "%{$search}%")
+                  ->orWhere('customer_id_number', 'ilike', "%{$search}%");
             });
         }
 
@@ -52,32 +53,34 @@ class BookingController extends Controller
     public function updateStatus(Request $request, Booking $booking)
     {
         $validated = $request->validate([
-            'status'         => 'required|in:pending,paid,confirmed,completed,cancelled',
-            'payment_status' => 'nullable|in:unpaid,pending_verification,paid,failed,expired',
+            'status'         => 'required|in:pending,waiting_verification,paid,verified,confirmed,completed,rejected,cancelled',
+            'payment_status' => 'nullable|in:unpaid,pending,pending_verification,waiting_verification,paid,verified,failed,rejected,expired',
             'admin_notes'    => 'nullable|string|max:1000',
         ]);
 
         DB::transaction(function () use ($booking, $validated) {
-            $booking->update([
+            $lockedBooking = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            $lockedBooking->update([
                 'status'      => $validated['status'],
-                'admin_notes' => $validated['admin_notes'] ?? $booking->admin_notes,
+                'admin_notes' => $validated['admin_notes'] ?? $lockedBooking->admin_notes,
             ]);
 
-            if ($booking->payment && !empty($validated['payment_status'])) {
+            if ($lockedBooking->payment && ! empty($validated['payment_status'])) {
                 $paymentData = [
                     'payment_status' => $validated['payment_status'],
                 ];
 
-                if ($validated['payment_status'] === 'paid' && is_null($booking->payment->paid_at)) {
+                if (in_array($validated['payment_status'], ['paid', 'verified'], true) && is_null($lockedBooking->payment->paid_at)) {
                     $paymentData['paid_at'] = now();
                 }
 
-                $booking->payment->update($paymentData);
+                $lockedBooking->payment->update($paymentData);
             }
 
-            // Jika pesanan dibatalkan, bebaskan kursi bus agar bisa dipesan ulang
-            if ($validated['status'] === 'cancelled') {
-                $booking->bookingSeats()->delete();
+            // Jika pesanan dibatalkan atau ditolak, bebaskan kursi bus agar bisa dipesan ulang
+            if (in_array($validated['status'], ['cancelled', 'rejected'], true)) {
+                $lockedBooking->bookingSeats()->delete();
             }
         });
 

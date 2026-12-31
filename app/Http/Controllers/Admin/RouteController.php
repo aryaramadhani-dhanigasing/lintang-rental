@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Route;
+use App\Support\ServiceAreaValidator;
 use Illuminate\Http\Request;
 
 class RouteController extends Controller
@@ -36,6 +37,10 @@ class RouteController extends Controller
             'distance_km.integer'  => 'Jarak tempuh harus berupa angka bulat (km).',
         ]);
 
+        if ($error = $this->validateJavaCorridor($validated)) {
+            return back()->withErrors($error)->withInput();
+        }
+
         Route::create($validated);
 
         return redirect()->route('admin.routes.index')
@@ -63,6 +68,10 @@ class RouteController extends Controller
             'destination.required' => 'Kota/terminal tujuan wajib diisi.',
         ]);
 
+        if ($error = $this->validateJavaCorridor($validated)) {
+            return back()->withErrors($error)->withInput();
+        }
+
         $route->update($validated);
 
         return redirect()->route('admin.routes.index')
@@ -79,5 +88,35 @@ class RouteController extends Controller
 
         return redirect()->route('admin.routes.index')
             ->with('success', 'Rute perjalanan berhasil dihapus.');
+    }
+
+    /**
+     * Pastikan rute bus PO Lintang-Rental berada dalam koridor wilayah Pulau Jawa.
+     */
+    private function validateJavaCorridor(array $data): ?array
+    {
+        $errors = [];
+
+        if (! ServiceAreaValidator::isTextInJavaCorridor($data['origin'])) {
+            $errors['origin'] = 'Kota/terminal asal harus berada di koridor wilayah Pulau Jawa (tidak melayani lintas pulau).';
+        }
+
+        if (! ServiceAreaValidator::isTextInJavaCorridor($data['destination'])) {
+            $errors['destination'] = 'Kota/terminal tujuan harus berada di koridor wilayah Pulau Jawa (tidak melayani lintas pulau).';
+        }
+
+        $originLat = isset($data['origin_lat']) && $data['origin_lat'] !== '' ? (float) $data['origin_lat'] : null;
+        $originLng = isset($data['origin_lng']) && $data['origin_lng'] !== '' ? (float) $data['origin_lng'] : null;
+        if (! ServiceAreaValidator::isCoordinateInJavaCorridor($originLat, $originLng)) {
+            $errors['origin_lat'] = 'Koordinat titik asal berada di luar wilayah Pulau Jawa.';
+        }
+
+        $destLat = isset($data['destination_lat']) && $data['destination_lat'] !== '' ? (float) $data['destination_lat'] : null;
+        $destLng = isset($data['destination_lng']) && $data['destination_lng'] !== '' ? (float) $data['destination_lng'] : null;
+        if (! ServiceAreaValidator::isCoordinateInJavaCorridor($destLat, $destLng)) {
+            $errors['destination_lat'] = 'Koordinat titik tujuan berada di luar wilayah Pulau Jawa.';
+        }
+
+        return empty($errors) ? null : $errors;
     }
 }

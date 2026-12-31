@@ -17,7 +17,7 @@ use App\Http\Controllers\Public\BookingPublicController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Publik Customer (Tanpa Login)
+// Halaman Publik Customer (Guest Checkout dengan Kode Booking)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/booking/car/{vehicle}', [BookingPublicController::class, 'createCar'])->name('booking.car');
 Route::post('/booking/car/{vehicle}', [BookingPublicController::class, 'storeCar'])->middleware('throttle:10,1')->name('booking.car.store');
@@ -25,7 +25,9 @@ Route::get('/booking/bus/{busSchedule}', [BookingPublicController::class, 'creat
 Route::post('/booking/bus/{busSchedule}', [BookingPublicController::class, 'storeBus'])->middleware('throttle:10,1')->name('booking.bus.store');
 Route::get('/booking/checkout/{bookingCode}', [BookingPublicController::class, 'checkout'])->name('booking.checkout');
 Route::post('/booking/checkout/{bookingCode}/manual', [BookingPublicController::class, 'uploadManualProof'])->middleware('throttle:10,1')->name('booking.checkout.manual');
-Route::get('/cek-pesanan', [BookingPublicController::class, 'track'])->name('booking.track');
+Route::post('/booking/checkout/{bookingCode}/midtrans-token', [BookingPublicController::class, 'createMidtransToken'])->middleware('throttle:10,1')->name('booking.checkout.midtrans.token');
+Route::post('/booking/checkout/{bookingCode}/midtrans-verify', [BookingPublicController::class, 'verifyMidtransStatus'])->middleware('throttle:15,1')->name('booking.checkout.midtrans.verify');
+Route::get('/cek-pesanan', [BookingPublicController::class, 'track'])->middleware('throttle:20,1')->name('booking.track');
 
 
 

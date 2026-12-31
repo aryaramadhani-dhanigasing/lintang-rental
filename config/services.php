@@ -35,4 +35,42 @@ return [
         ],
     ],
 
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
+    'recaptcha' => [
+        'site_key' => env('RECAPTCHA_SITE_KEY'),
+        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+    ],
+
+    'bank_accounts' => [
+        [
+            'bank' => 'Bank BCA',
+            'number' => '8290-0011-22',
+            'raw_number' => '8290001122',
+            'holder' => 'PT Lintang Rental Transportasi',
+        ],
+        [
+            'bank' => 'Bank Mandiri',
+            'number' => '140-00-1234567-8',
+            'raw_number' => '1400012345678',
+            'holder' => 'PT Lintang Rental Transportasi',
+        ],
+    ],
+
+    'business' => [
+        'name' => 'Lintang-Rental',
+        'legal_name' => 'PT Lintang Rental Transportasi',
+        'whatsapp_number' => '6283825265732',
+        'whatsapp_display' => '0838-2526-5732',
+        'pool_address' => 'Jl. Letjen Sutoyo (JPVH+5J4), Krajan Kulon, Waru — Area Terminal Purabaya (Bungurasih), Perbatasan Surabaya Selatan – Sidoarjo, Jawa Timur',
+        'pool_lat' => -7.357114,
+        'pool_lng' => 112.729093,
+        'pool_maps_url' => 'https://maps.app.goo.gl/NwZTaP69AHjS6C6V7',
+        'logo_path' => 'images/lintangrental-logo.png',
+    ],
+
 ];
