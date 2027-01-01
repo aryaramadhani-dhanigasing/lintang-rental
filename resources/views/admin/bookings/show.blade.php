@@ -17,6 +17,12 @@
 </div>
 @endif
 
+@if (session('error'))
+<div class="mb-5 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+    {{ session('error') }}
+</div>
+@endif
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Kolom Kiri (2/3): Rincian Pesanan & Pembayaran -->
     <div class="lg:col-span-2 space-y-6">
@@ -218,6 +224,21 @@
                     Simpan Perubahan Status
                 </button>
             </form>
+
+            @if ($booking->canBeDeleted())
+                <div class="mt-6 pt-5 border-t border-slate-200">
+                    <form action="{{ route('admin.bookings.destroy', $booking) }}"
+                          method="POST"
+                          onsubmit="return confirm('Yakin ingin menghapus permanen riwayat pesanan {{ $booking->booking_code }}? Data pesanan dan file bukti bayar akan dihapus selamanya.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                                class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">
+                            Hapus Permanen Pesanan
+                        </button>
+                    </form>
+                </div>
+            @endif
 
             @php
             $waTemplates = \App\Models\WhatsappTemplate::where('is_active', true)->get();

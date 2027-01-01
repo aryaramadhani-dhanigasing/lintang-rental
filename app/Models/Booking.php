@@ -53,4 +53,13 @@ class Booking extends Model
     {
         return $this->hasOne(Payment::class, 'booking_id');
     }
+
+    /**
+     * Pesanan hanya boleh dihapus permanen jika dibatalkan atau pembayarannya gagal.
+     */
+    public function canBeDeleted(): bool
+    {
+        return $this->status === 'cancelled'
+            || $this->payment?->payment_status === 'failed';
+    }
 }

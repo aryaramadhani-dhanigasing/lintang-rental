@@ -46,6 +46,12 @@
         </div>
     @endif
 
+    @if (session('error'))
+        <div class="mb-4 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -127,10 +133,24 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <a href="{{ route('admin.bookings.show', $booking) }}"
-                                   class="inline-block px-3 py-1.5 text-xs font-semibold text-slate-900 bg-amber-400 hover:bg-amber-500 rounded-md transition">
-                                    Detail & Verifikasi
-                                </a>
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.bookings.show', $booking) }}"
+                                       class="inline-block px-3 py-1.5 text-xs font-semibold text-slate-900 bg-amber-400 hover:bg-amber-500 rounded-md transition">
+                                        Detail & Verifikasi
+                                    </a>
+                                    @if ($booking->canBeDeleted())
+                                        <form action="{{ route('admin.bookings.destroy', $booking) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus permanen riwayat pesanan {{ $booking->booking_code }}? Data pesanan dan file bukti bayar akan dihapus selamanya.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

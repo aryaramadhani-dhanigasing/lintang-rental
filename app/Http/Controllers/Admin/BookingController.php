@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class BookingController extends Controller
 {
@@ -85,5 +86,31 @@ class BookingController extends Controller
         });
 
         return back()->with('success', 'Status pesanan dan pembayaran berhasil diperbarui.');
+    }
+
+    public function destroy(Booking $booking)
+    {
+        $booking->loadMissing('payment');
+
+        if (! $booking->canBeDeleted()) {
+            return back()->with('error', 'Pesanan yang masih aktif atau sudah lunas tidak dapat dihapus.');
+        }
+
+        DB::transaction(function () use ($booking) {
+            $lockedBooking = Booking::with('payment')->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            $proofImage = $lockedBooking->payment?->proof_image;
+            if ($proofImage && Storage::disk('public')->exists($proofImage)) {
+                Storage::disk('public')->delete($proofImage);
+            }
+
+            $lockedBooking->bookingSeats()->delete();
+            $lockedBooking->payment()->delete();
+            $lockedBooking->delete();
+        });
+
+        return redirect()
+            ->route('admin.bookings.index')
+            ->with('success', 'Riwayat pesanan yang gagal/dibatalkan berhasil dihapus permanen.');
     }
 }
