@@ -4,8 +4,14 @@
 @section('header', 'Detail Pesanan & Verifikasi Pembayaran')
 
 @section('content')
+@php
+    $activeTab = $booking->booking_type === 'car_rental' ? 'car' : 'bus';
+    $completedAt = $booking->status === 'completed'
+        ? ($booking->completed_at ?? $booking->updated_at)
+        : null;
+@endphp
 <div class="mb-5">
-    <a href="{{ route('admin.bookings.index') }}"
+    <a href="{{ route('admin.bookings.index', ['tab' => $activeTab]) }}"
         class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-slate-900">
         &larr; Kembali ke Daftar Pesanan
     </a>
@@ -58,6 +64,18 @@
                         @if($booking->end_date)
                         s/d {{ $booking->end_date->translatedFormat('d F Y') }}
                         @endif
+                    </p>
+                </div>
+                <div>
+                    <p class="text-slate-500 text-xs">Tanggal Dipesan</p>
+                    <p class="font-semibold text-slate-900">
+                        {{ $booking->created_at->translatedFormat('d M Y, H:i') }} WIB
+                    </p>
+                </div>
+                <div>
+                    <p class="text-slate-500 text-xs">Tanggal Diselesaikan</p>
+                    <p class="font-semibold text-slate-900">
+                        {{ $completedAt ? $completedAt->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}
                     </p>
                 </div>
             </div>
@@ -187,8 +205,7 @@
                         </option>
                         <option value="confirmed" {{ $booking->status === 'confirmed' ? 'selected' : '' }}>Terkonfirmasi
                             / E-Ticket Terbit</option>
-                        <option value="completed" {{ $booking->status === 'completed' ? 'selected' : '' }}>Perjalanan
-                            Selesai (Completed)</option>
+                        <option value="completed" {{ $booking->status === 'completed' ? 'selected' : '' }}>Selesai Total (Completed)</option>
                         <option value="cancelled" {{ $booking->status === 'cancelled' ? 'selected' : '' }}>Batalkan
                             Pesanan (Cancelled)</option>
                     </select>
@@ -225,6 +242,23 @@
                 </button>
             </form>
 
+            @if ($booking->status !== 'completed' && in_array($booking->status, ['paid', 'verified', 'confirmed'], true))
+                <div class="mt-4 pt-4 border-t border-slate-200">
+                    <form action="{{ route('admin.bookings.update-status', $booking) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="completed">
+                        @if ($booking->payment)
+                            <input type="hidden" name="payment_status" value="{{ $booking->payment->payment_status }}">
+                        @endif
+                        <button type="submit"
+                                class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">
+                            Tandai Selesai Total
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             @if ($booking->canBeDeleted())
                 <div class="mt-6 pt-5 border-t border-slate-200">
                     <form action="{{ route('admin.bookings.destroy', $booking) }}"
@@ -232,6 +266,7 @@
                           onsubmit="return confirm('Yakin ingin menghapus permanen riwayat pesanan {{ $booking->booking_code }}? Data pesanan dan file bukti bayar akan dihapus selamanya.')">
                         @csrf
                         @method('DELETE')
+                        <input type="hidden" name="tab" value="{{ $activeTab }}">
                         <button type="submit"
                                 class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">
                             Hapus Permanen Pesanan

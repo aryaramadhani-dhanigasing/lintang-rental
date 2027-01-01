@@ -76,11 +76,19 @@
 
                 $isVerifiedPaid = in_array($bookingStatus, ['paid', 'verified', 'confirmed', 'completed'], true)
                     || in_array($paymentStatus, ['paid', 'verified'], true);
+                $isCompleted = $bookingStatus === 'completed';
                 $isWaiting = in_array($bookingStatus, ['waiting_verification'], true)
                     || in_array($paymentStatus, ['waiting_verification', 'pending_verification'], true);
                 $isCancelled = in_array($bookingStatus, ['cancelled', 'rejected'], true);
 
                 $badge = match (true) {
+                    $isCompleted => [
+                        'label' => 'Selesai Total',
+                        'icon' => 'task_alt',
+                        'bg' => 'bg-emerald-verified-soft',
+                        'text' => 'text-on-emerald-verified-soft',
+                        'short' => 'SELESAI',
+                    ],
                     $isVerifiedPaid => [
                         'label' => 'Pembayaran Terverifikasi',
                         'icon' => 'verified',
@@ -204,6 +212,22 @@
                                     </span>
                                 @endif
                             </div>
+
+                            <div>
+                                <span class="block text-xs font-medium text-on-surface-muted">Tanggal Dipesan</span>
+                                <span class="block font-headline font-bold text-on-surface tabular-nums mt-0.5">
+                                    {{ $booking->created_at->translatedFormat('d M Y, H:i') }} WIB
+                                </span>
+                            </div>
+
+                            @if($booking->status === 'completed')
+                                <div>
+                                    <span class="block text-xs font-medium text-on-surface-muted">Tanggal Diselesaikan</span>
+                                    <span class="block font-headline font-bold text-emerald-700 tabular-nums mt-0.5">
+                                        {{ ($booking->completed_at ?? $booking->updated_at)->translatedFormat('d M Y, H:i') }} WIB
+                                    </span>
+                                </div>
+                            @endif
                         </div>
 
                         <!-- Titik Naik / Metode Serah Terima -->

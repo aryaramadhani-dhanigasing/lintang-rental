@@ -18,7 +18,7 @@ use App\Http\Controllers\Public\BookingPublicController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Publik Customer (Guest Checkout dengan Kode Booking)
+// Halaman Publik Customer (Pemesanan Langsung dengan Kode Booking)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/booking/car/{vehicle}', [BookingPublicController::class, 'createCar'])->name('booking.car');
 Route::post('/booking/car/{vehicle}', [BookingPublicController::class, 'storeCar'])->middleware('throttle:10,1')->name('booking.car.store');
@@ -47,6 +47,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.update-status');
+    Route::delete('/bookings-bulk-destroy', [BookingController::class, 'bulkDestroy'])->name('bookings.bulk-destroy');
     Route::delete('/bookings/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
     Route::resource('whatsapp-templates', WhatsappTemplateController::class)->except(['show']);
     Route::resource('admins', AdminUserController::class)->except(['show']);

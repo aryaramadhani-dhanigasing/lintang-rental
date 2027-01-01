@@ -55,15 +55,101 @@
                 <p class="text-on-navy-muted text-sm sm:text-base leading-relaxed max-w-2xl">
                     PO Lintang-Rental melayani perjalanan bus eksekutif di seluruh koridor Pulau Jawa dengan titik keberangkatan dan tujuan dinamis, serta layanan sewa mobil harian khusus area Kota Surabaya dan sekitarnya. Pemesanan langsung dengan verifikasi Kode Booking unik.
                 </p>
+
+                <!-- Tombol Navigasi Cepat Kategori Layanan -->
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                    <button type="button"
+                            @click="$dispatch('switch-service', 'bus'); document.getElementById('layanan-switcher')?.scrollIntoView({ behavior: 'smooth' })"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-control bg-electric-cyan hover:bg-electric-cyan-hover text-white font-semibold text-sm shadow-sm transition">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions_bus</span>
+                        <span>Tiket Bus Pulau Jawa</span>
+                    </button>
+                    <button type="button"
+                            @click="$dispatch('switch-service', 'car'); document.getElementById('layanan-switcher')?.scrollIntoView({ behavior: 'smooth' })"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-control bg-navy-elevated hover:bg-emerald-verified text-white hover:text-navy border border-emerald-verified/50 font-semibold text-sm shadow-sm transition">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions_car</span>
+                        <span>Rental Mobil Surabaya</span>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- BAGIAN 2: FLOATING WIDGET PENCARIAN JADWAL BUS -->
-    <section class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14">
-        <div class="bg-surface rounded-card border border-border-crisp shadow-xl p-4 sm:p-6">
-            <form action="{{ route('home') }}#hasil-bus" method="GET"
-                  class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+    <!-- BAGIAN 2: PEMISAHAN INTERAKTIF LAYANAN (TIKET BUS VS RENTAL MOBIL) -->
+    <div id="layanan-switcher"
+         x-data="{
+             activeService: '{{ request('layanan') === 'car' ? 'car' : 'bus' }}',
+             init() {
+                 if (window.location.hash === '#katalog-mobil') {
+                     this.activeService = 'car';
+                 }
+                 window.addEventListener('switch-service', (e) => {
+                     this.activeService = e.detail === 'car' ? 'car' : 'bus';
+                 });
+                 window.addEventListener('hashchange', () => {
+                     if (window.location.hash === '#katalog-mobil') {
+                         this.activeService = 'car';
+                     } else if (window.location.hash === '#hasil-bus' || window.location.hash === '#cari-bus') {
+                         this.activeService = 'bus';
+                     }
+                 });
+             }
+         }">
+
+        <!-- Tab Switcher Kategori Layanan -->
+        <section class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14">
+            <div class="bg-surface rounded-card border border-border-crisp shadow-xl p-3 sm:p-4 mb-4 flex flex-col sm:flex-row gap-2.5">
+                <button type="button"
+                        @click="activeService = 'bus'"
+                        :class="activeService === 'bus'
+                            ? 'bg-navy text-white shadow-sm border-navy'
+                            : 'bg-canvas text-on-surface-muted hover:text-on-surface border-border-crisp'"
+                        class="flex-1 flex items-center justify-between gap-3 px-4 py-3.5 rounded-control border text-left transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg shrink-0"
+                              :class="activeService === 'bus' ? 'bg-electric-cyan text-white' : 'bg-electric-cyan-soft text-on-electric-cyan-soft'">
+                            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">directions_bus</span>
+                        </span>
+                        <div class="min-w-0">
+                            <span class="block font-headline font-bold text-sm sm:text-base truncate">Tiket Bus Antar-Kota</span>
+                            <span class="block text-xs opacity-80 truncate">Koridor Pulau Jawa</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shrink-0"
+                          :class="activeService === 'bus' ? 'bg-white/15 text-white' : 'bg-white text-on-surface border border-border-crisp'">
+                        {{ $busSchedules->count() }} Jadwal
+                    </span>
+                </button>
+
+                <button type="button"
+                        @click="activeService = 'car'"
+                        :class="activeService === 'car'
+                            ? 'bg-navy text-white shadow-sm border-navy'
+                            : 'bg-canvas text-on-surface-muted hover:text-on-surface border-border-crisp'"
+                        class="flex-1 flex items-center justify-between gap-3 px-4 py-3.5 rounded-control border text-left transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg shrink-0"
+                              :class="activeService === 'car' ? 'bg-emerald-verified text-navy' : 'bg-emerald-verified-soft text-on-emerald-verified-soft'">
+                            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">directions_car</span>
+                        </span>
+                        <div class="min-w-0">
+                            <span class="block font-headline font-bold text-sm sm:text-base truncate">Rental Mobil Harian</span>
+                            <span class="block text-xs opacity-80 truncate">Khusus Area Surabaya</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold tabular-nums shrink-0"
+                          :class="activeService === 'car' ? 'bg-white/15 text-white' : 'bg-white text-on-surface border border-border-crisp'">
+                        {{ $cars->count() }} Unit
+                    </span>
+                </button>
+            </div>
+
+            <!-- FLOATING WIDGET PENCARIAN JADWAL BUS (Hanya saat Tab Bus aktif) -->
+            <div x-show="activeService === 'bus'" x-transition.opacity.duration.150ms
+                 class="bg-surface rounded-card border border-border-crisp shadow-xl p-4 sm:p-6">
+                <form action="{{ route('home') }}#hasil-bus" method="GET"
+                      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                    <input type="hidden" name="layanan" value="bus">
 
                 <!-- Kota Asal -->
                 <label class="flex flex-col gap-1.5 min-w-0">
@@ -120,15 +206,15 @@
                         <span>Cari Jadwal Bus</span>
                     </button>
                     @if(request()->hasAny(['origin', 'destination', 'departure_date']))
-                        <a href="{{ route('home') }}#hasil-bus"
+                        <a href="{{ route('home', ['layanan' => 'bus']) }}#hasil-bus"
                            class="h-[46px] inline-flex items-center justify-center px-3.5 rounded-control bg-slate-100 hover:bg-slate-200 text-on-surface-muted text-sm font-semibold transition whitespace-nowrap">
                             Reset
                         </a>
                     @endif
                 </div>
             </form>
-        </div>
-    </section>
+            </div>
+        </section>
 
     <!-- BAGIAN 3: TRUST HIGHLIGHTS STRIP -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-4">
@@ -166,7 +252,10 @@
     </section>
 
     <!-- BAGIAN 4: JADWAL KEBERANGKATAN BUS (BOARDING-PASS CARDS) -->
-    <section id="hasil-bus" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+    <section id="hasil-bus"
+             x-show="activeService === 'bus'"
+             x-transition.opacity.duration.150ms
+             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-electric-cyan-hover mb-1">
@@ -281,7 +370,11 @@
     </section>
 
     <!-- BAGIAN 5: KATALOG ARMADA SEWA MOBIL (KHUSUS SURABAYA) -->
-    <section id="katalog-mobil" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+    <section id="katalog-mobil"
+             x-show="activeService === 'car'"
+             x-transition.opacity.duration.150ms
+             style="display: none;"
+             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-verified mb-1">
@@ -374,6 +467,7 @@
             @endforelse
         </div>
     </section>
+    </div>
 
     <!-- BAGIAN 6: LOKASI POOL PUSAT WARU / TERMINAL PURABAYA + MINI MAP LEAFLET -->
     <section id="lokasi-pool" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">

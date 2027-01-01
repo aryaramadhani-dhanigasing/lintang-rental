@@ -62,11 +62,13 @@
                    class="py-1 transition whitespace-nowrap {{ request()->routeIs('home') ? 'text-white border-b-2 border-electric-cyan' : 'text-on-navy-muted hover:text-white' }}">
                     Beranda
                 </a>
-                <a href="{{ route('home') }}#hasil-bus"
+                <a href="{{ route('home', ['layanan' => 'bus']) }}#hasil-bus"
+                   @if(request()->routeIs('home')) @click.prevent="$dispatch('switch-service', 'bus'); document.getElementById('layanan-switcher')?.scrollIntoView({ behavior: 'smooth' })" @endif
                    class="py-1 text-on-navy-muted hover:text-white transition whitespace-nowrap">
                     Tiket Bus
                 </a>
-                <a href="{{ route('home') }}#katalog-mobil"
+                <a href="{{ route('home', ['layanan' => 'car']) }}#katalog-mobil"
+                   @if(request()->routeIs('home')) @click.prevent="$dispatch('switch-service', 'car'); document.getElementById('layanan-switcher')?.scrollIntoView({ behavior: 'smooth' })" @endif
                    class="py-1 text-on-navy-muted hover:text-white transition whitespace-nowrap">
                     Sewa Mobil
                 </a>
@@ -121,11 +123,11 @@
                class="block px-3 py-2.5 rounded-lg font-semibold {{ request()->routeIs('home') ? 'bg-navy text-white' : 'text-on-navy-muted hover:text-white hover:bg-navy/60' }}">
                 Beranda
             </a>
-            <a href="{{ route('home') }}#hasil-bus" @click="mobileMenuOpen = false"
+            <a href="{{ route('home', ['layanan' => 'bus']) }}#hasil-bus" @click="mobileMenuOpen = false; @if(request()->routeIs('home')) $dispatch('switch-service', 'bus'); @endif"
                class="block px-3 py-2.5 rounded-lg font-semibold text-on-navy-muted hover:text-white hover:bg-navy/60">
                 Tiket Bus Pulau Jawa
             </a>
-            <a href="{{ route('home') }}#katalog-mobil" @click="mobileMenuOpen = false"
+            <a href="{{ route('home', ['layanan' => 'car']) }}#katalog-mobil" @click="mobileMenuOpen = false; @if(request()->routeIs('home')) $dispatch('switch-service', 'car'); @endif"
                class="block px-3 py-2.5 rounded-lg font-semibold text-on-navy-muted hover:text-white hover:bg-navy/60">
                 Sewa Mobil Surabaya
             </a>
@@ -194,8 +196,8 @@
             <div class="flex flex-col gap-2.5 text-sm min-w-0">
                 <h3 class="font-headline font-bold text-white text-base mb-1">Navigasi Cepat</h3>
                 <a href="{{ route('home') }}" class="text-on-navy-muted hover:text-white transition">Beranda</a>
-                <a href="{{ route('home') }}#hasil-bus" class="text-on-navy-muted hover:text-white transition">Jadwal Tiket Bus (Pulau Jawa)</a>
-                <a href="{{ route('home') }}#katalog-mobil" class="text-on-navy-muted hover:text-white transition">Katalog Sewa Mobil (Surabaya)</a>
+                <a href="{{ route('home', ['layanan' => 'bus']) }}#hasil-bus" class="text-on-navy-muted hover:text-white transition">Jadwal Tiket Bus (Pulau Jawa)</a>
+                <a href="{{ route('home', ['layanan' => 'car']) }}#katalog-mobil" class="text-on-navy-muted hover:text-white transition">Katalog Sewa Mobil (Surabaya)</a>
                 <a href="{{ route('booking.track') }}" class="text-on-navy-muted hover:text-white transition">Cek Status &amp; E-Ticket</a>
                 <a href="{{ route('home') }}#lokasi-pool" class="text-on-navy-muted hover:text-white transition">Lokasi Pool &amp; Garasi Pusat</a>
             </div>

@@ -26,12 +26,14 @@ class Booking extends Model
         'total_price',
         'status',
         'admin_notes',
+        'completed_at',
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
         'total_price' => 'decimal:2',
+        'completed_at' => 'datetime',
     ];
 
     public function vehicle(): BelongsTo
@@ -55,11 +57,11 @@ class Booking extends Model
     }
 
     /**
-     * Pesanan hanya boleh dihapus permanen jika dibatalkan atau pembayarannya gagal.
+     * Pesanan hanya boleh dihapus permanen jika sudah Selesai Total atau Gagal/Dibatalkan.
      */
     public function canBeDeleted(): bool
     {
-        return $this->status === 'cancelled'
-            || $this->payment?->payment_status === 'failed';
+        return in_array($this->status, ['completed', 'cancelled', 'rejected'], true)
+            || in_array($this->payment?->payment_status, ['failed', 'rejected'], true);
     }
 }
