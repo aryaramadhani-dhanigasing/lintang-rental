@@ -230,12 +230,16 @@
             </div>
 
             <div class="bg-surface rounded-card border border-border-crisp shadow-card p-5 flex items-center gap-4">
-                <span class="inline-flex items-center justify-center w-11 h-11 rounded-control bg-electric-cyan-soft text-on-electric-cyan-soft shrink-0">
-                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">event_seat</span>
+                <span class="inline-flex items-center justify-center w-11 h-11 rounded-control shrink-0 transition"
+                      :class="activeService === 'car' ? 'bg-emerald-verified-soft text-on-emerald-verified-soft' : 'bg-electric-cyan-soft text-on-electric-cyan-soft'">
+                    <span class="material-symbols-outlined text-[22px]" aria-hidden="true"
+                          x-text="activeService === 'car' ? 'directions_car' : 'event_seat'">event_seat</span>
                 </span>
                 <div>
-                    <h2 class="font-headline font-bold text-sm sm:text-base text-on-surface">Pilih Kursi Langsung di Layar</h2>
-                    <p class="text-xs sm:text-sm text-on-surface-muted">Denah kabin 2-2 interaktif sesuai posisi asli</p>
+                    <h2 class="font-headline font-bold text-sm sm:text-base text-on-surface"
+                        x-text="activeService === 'car' ? 'Antar-Jemput Area Surabaya' : 'Pilih Kursi Langsung di Layar'">Pilih Kursi Langsung di Layar</h2>
+                    <p class="text-xs sm:text-sm text-on-surface-muted"
+                       x-text="activeService === 'car' ? 'Bisa ambil di Pool Waru atau diantar langsung ke lokasi dalam kota Surabaya' : 'Denah kabin 2-2 interaktif sesuai posisi asli'">Denah kabin 2-2 interaktif sesuai posisi asli</p>
                 </div>
             </div>
 
@@ -535,7 +539,7 @@
                      data-lat="{{ $poolLat }}"
                      data-lng="{{ $poolLng }}"
                      data-maps-url="{{ $poolMapsUrl }}"
-                     class="w-full h-56 sm:h-64 lg:h-72 rounded-control border border-border-crisp overflow-hidden bg-slate-100"
+                     class="relative isolate z-0 w-full h-56 sm:h-64 lg:h-72 rounded-control border border-border-crisp overflow-hidden bg-slate-100"
                      aria-label="Peta lokasi Pool Pusat Lintang-Rental di Waru, Surabaya Selatan"></div>
 
                 <div class="bg-surface rounded-control border border-border-crisp p-3.5 space-y-1.5 text-xs">

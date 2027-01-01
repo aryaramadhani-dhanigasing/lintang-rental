@@ -46,7 +46,7 @@
 <body class="bg-canvas text-on-canvas font-body antialiased flex flex-col min-h-screen overflow-x-clip" x-data="{ mobileMenuOpen: false }">
 
     <!-- STICKY TOP NAVBAR (#0B192C Deep Midnight Navy) -->
-    <header class="sticky top-0 z-40 bg-navy text-on-navy border-b border-navy-elevated shadow-sm">
+    <header class="sticky top-0 z-50 bg-navy text-on-navy border-b border-navy-elevated shadow-sm">
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
 
             <!-- Logo Resmi (tanpa teks duplikat di sebelah gambar logo) -->
@@ -93,13 +93,6 @@
                     <span>Lacak<span class="hidden sm:inline"> Pesanan</span></span>
                 </a>
 
-                @auth
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="hidden sm:inline-flex items-center px-3 py-2 rounded-control border border-navy-elevated bg-navy-elevated hover:border-electric-cyan text-xs font-semibold text-on-navy-muted hover:text-white transition whitespace-nowrap">
-                        Admin
-                    </a>
-                @endauth
-
                 <!-- Tombol Menu Mobile & Tablet -->
                 <button type="button"
                         @click="mobileMenuOpen = !mobileMenuOpen"
@@ -145,12 +138,6 @@
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
                     <span class="tabular-nums">WhatsApp Admin: {{ $waDisplay }}</span>
                 </a>
-                @auth
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="inline-flex items-center justify-center px-4 py-2 rounded-control border border-slate-600 text-on-navy-muted text-xs font-semibold">
-                        Buka Panel Admin
-                    </a>
-                @endauth
             </div>
         </div>
     </header>

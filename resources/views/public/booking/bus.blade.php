@@ -212,7 +212,7 @@
                         </span>
                     </div>
 
-                    <div class="relative rounded-control overflow-hidden border border-border-crisp bg-canvas">
+                    <div class="relative isolate z-0 rounded-control overflow-hidden border border-border-crisp bg-canvas">
                         <div id="busRouteMap" class="w-full h-64 sm:h-72 bg-slate-100" aria-label="Peta rute bus {{ $route->origin ?? '' }} ke {{ $route->destination ?? '' }}"></div>
 
                         @if($route && ($route->distance_km || $route->estimated_duration))
