@@ -438,6 +438,9 @@
 
                 <!-- Kontainer Peta Mini Leaflet -->
                 <div id="poolMiniMap"
+                     data-lat="{{ $poolLat }}"
+                     data-lng="{{ $poolLng }}"
+                     data-maps-url="{{ $poolMapsUrl }}"
                      class="w-full h-56 sm:h-64 lg:h-72 rounded-control border border-border-crisp overflow-hidden bg-slate-100"
                      aria-label="Peta lokasi Pool Pusat Lintang-Rental di Waru, Surabaya Selatan"></div>
 
@@ -464,8 +467,11 @@
             const mapEl = document.getElementById('poolMiniMap');
             if (!mapEl || typeof L === 'undefined') return;
 
-            const lat = {{ json_encode((float) $poolLat) }};
-            const lng = {{ json_encode((float) $poolLng) }};
+            const lat = parseFloat(mapEl.dataset.lat);
+            const lng = parseFloat(mapEl.dataset.lng);
+            const mapsUrl = mapEl.dataset.mapsUrl || '#';
+
+            if (Number.isNaN(lat) || Number.isNaN(lng)) return;
 
             const map = L.map('poolMiniMap', {
                 center: [lat, lng],
@@ -483,7 +489,7 @@
                 .bindPopup(
                     '<strong>Pool Pusat Lintang-Rental</strong><br>' +
                     'Waru &mdash; Area Terminal Purabaya<br>' +
-                    '<a href="{{ $poolMapsUrl }}" target="_blank" rel="noopener noreferrer" style="color:#0284C7;font-weight:600;">Buka Google Maps &nearr;</a>'
+                    '<a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" style="color:#0284C7;font-weight:600;">Buka Google Maps &nearr;</a>'
                 )
                 .openPopup();
         });

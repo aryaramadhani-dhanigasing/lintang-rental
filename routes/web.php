@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\BusScheduleController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\WhatsappTemplateController;
+use App\Http\Controllers\Admin\AdminUserController;
 
 
 use App\Http\Controllers\Public\HomeController;
@@ -47,6 +48,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.update-status');
     Route::resource('whatsapp-templates', WhatsappTemplateController::class)->except(['show']);
+    Route::resource('admins', AdminUserController::class)->except(['show']);
 });
 
 
